@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Me Leva Ali: caronas recorrentes para o trabalho, com custos divididos.">
+  <meta name="theme-color" content="#0b3b8c">
+  <title>Me Leva Ali | Caronas para o trabalho</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231463d8'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z' fill='white'/%3E%3Ccircle cx='16' cy='13' r='3' fill='%2312a86b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<!--adicionar um ícone aqui-->
+  <header class="navbar">
+    <nav class="container navbar__inner" aria-label="Principal">
+      <a href="#inicio" class="logo">
+        <span class="logo__mark"><svg class="icon"><use href="#i-pin"/></svg></span>
+        Me Leva <strong>Ali</strong>
+      </a>
+      <button class="navbar__toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+        <svg class="icon"><use href="#i-menu"/></svg>
+      </button>
+      <ul class="menu" id="menu">
+        <li><a href="#como-funciona">Como funciona</a></li>
+        <li><a href="#beneficios">Benefícios</a></li>
+        <li><a href="#buscar">Encontrar carona</a></li>
+        <li><a href="#motorista" class="btn btn--primary btn--small">Sou Motorista</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <span class="badge">Caronas recorrentes para o trabalho</span>
+          <h1>Economize no trajeto para o trabalho compartilhando caronas.</h1>
+          <p>Encontre quem mora perto de você e trabalha na mesma região. Combinem tudo direto pelo WhatsApp.</p>
+          <div class="hero__actions">
+            <a href="#buscar" class="btn btn--accent">Encontrar Carona</a>
+            <a href="#motorista" class="btn btn--ghost">Sou Motorista</a>
+          </div>
+        </div>
+
+        <div class="route-card" aria-hidden="true">
+          <p class="route-card__title">Exemplo de trajeto</p>
+          <ol class="route">
+            <li><strong>07:00</strong><span>Saída do seu bairro</span></li>
+            <li><strong>07:40</strong><span>Chegada ao trabalho</span></li>
+            <li><strong>18:00</strong><span>Volta para casa</span></li>
+          </ol>
+          <div class="route-card__footer"><svg class="icon"><use href="#i-leaf"/></svg>Um carro compartilhado, menos carros na rua</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como-funciona">
+      <div class="container">
+        <header class="section__header reveal">
+          <h2>Como funciona</h2>
+          <p>Quatro passos para sair de casa acompanhado.</p>
+        </header>
+        <ol class="grid grid--4 steps">
+          <li class="card reveal"><span class="steps__number">1</span><h3>Cadastro da rota</h3><p>Motorista cadastra sua rota.</p></li>
+          <li class="card reveal"><span class="steps__number">2</span><h3>Busca</h3><p>Passageiro encontra uma rota próxima.</p></li>
+          <li class="card reveal"><span class="steps__number">3</span><h3>Conversa</h3><p>Os dois conversam pelo WhatsApp.</p></li>
+          <li class="card reveal"><span class="steps__number">4</span><h3>Acordo</h3><p>Combinam valores e horários.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="beneficios">
+      <div class="container">
+        <header class="section__header reveal">
+          <h2>Por que compartilhar</h2>
+          <p>Bom para o bolso, para a cidade e para a rotina.</p>
+        </header>
+        <div class="grid grid--4">
+          <article class="card reveal"><span class="card__icon"><svg class="icon"><use href="#i-money"/></svg></span><h3>Economia</h3><p>Divida os custos de combustível e estacionamento.</p></article>
+          <article class="card reveal"><span class="card__icon card__icon--green"><svg class="icon"><use href="#i-leaf"/></svg></span><h3>Sustentabilidade</h3><p>Menos veículos nas ruas e menos emissões.</p></article>
+          <article class="card reveal"><span class="card__icon"><svg class="icon"><use href="#i-shield"/></svg></span><h3>Segurança</h3><p>Converse antes, confirme a identidade e o veículo e avise alguém de confiança.</p></article>
+          <article class="card reveal"><span class="card__icon card__icon--green"><svg class="icon"><use href="#i-sofa"/></svg></span><h3>Comodidade</h3><p>Trajeto direto, com horários combinados.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="buscar">
+      <div class="container">
+        <header class="section__header reveal">
+          <h2>Encontre sua carona</h2>
+          <p>Os resultados são atualizados enquanto você digita.</p>
+        </header>
+
+        <form class="search reveal" id="search-form" role="search" novalidate>
+          <div class="field">
+            <label for="search-destination">Para onde você deseja ir?</label>
+            <input type="search" id="search-destination" placeholder="Ex.: Avenida Paulista, Centro" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="search-origin">De onde você sai? <small>(opcional)</small></label>
+            <input type="search" id="search-origin" placeholder="Ex.: Tatuapé" autocomplete="off">
+          </div>
+          <button type="reset" class="btn btn--outline">Limpar</button>
+        </form>
+
+        <p class="results__count" id="results-count" role="status"></p>
+        <div class="grid grid--3" id="results"></div>
+        <div class="empty" id="empty" hidden>
+          <svg class="icon"><use href="#i-car"/></svg>
+          <h3>Nenhuma rota compatível</h3>
+          <p>Tente outro bairro ou região, ou cadastre a sua própria rota.</p>
+          <a href="#motorista" class="btn btn--primary">Cadastrar minha rota</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="motorista">
+      <div class="container container--narrow">
+        <header class="section__header reveal">
+          <h2>Cadastre sua rota</h2>
+          <p>Todos os campos são obrigatórios.</p>
+        </header>
+
+        <form class="form reveal" id="driver-form" novalidate>
+          <fieldset>
+            <legend>Dados pessoais</legend>
+            <div class="form__grid">
+              <div class="field field--full">
+                <label for="name">Nome completo</label>
+                <input id="name" name="name" autocomplete="name" maxlength="80" required>
+              </div>
+              <div class="field">
+                <label for="phone">Telefone WhatsApp</label>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="numeric" placeholder="(11) 91234-5678" required>
+              </div>
+              <div class="field">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" autocomplete="email" maxlength="120" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Dados do trajeto</legend>
+            <div class="form__grid">
+              <div class="field">
+                <label for="city">Cidade</label>
+                <input id="city" name="city" maxlength="60" required>
+              </div>
+              <div class="field">
+                <label for="neighborhood">Bairro de saída</label>
+                <input id="neighborhood" name="neighborhood" maxlength="60" required>
+              </div>
+              <div class="field">
+                <label for="region">Região de destino</label>
+                <input id="region" name="region" maxlength="60" required>
+              </div>
+              <div class="field">
+                <label for="address">Endereço aproximado de destino</label>
+                <input id="address" name="address" placeholder="Rua ou ponto de referência" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="departure">Horário de saída</label>
+                <input type="time" id="departure" name="departure" required>
+              </div>
+              <div class="field">
+                <label for="return">Horário de retorno</label>
+                <input type="time" id="return" name="return" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Informações do veículo</legend>
+            <div class="form__grid">
+              <div class="field">
+                <label for="brand">Marca</label>
+                <input id="brand" name="brand" maxlength="30" required>
+              </div>
+              <div class="field">
+                <label for="model">Modelo</label>
+                <input id="model" name="model" maxlength="30" required>
+              </div>
+              <div class="field">
+                <label for="color">Cor</label>
+                <input id="color" name="color" maxlength="20" required>
+              </div>
+              <div class="field">
+                <label for="plate">Placa</label>
+                <input id="plate" name="plate" placeholder="ABC1D23" maxlength="8" autocapitalize="characters" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Plano e preço</legend>
+            <div class="plans">
+              <label class="plan"><input type="radio" name="plan" value="Diário" required><span>Diário</span></label>
+              <label class="plan"><input type="radio" name="plan" value="Semanal"><span>Semanal</span></label>
+              <label class="plan"><input type="radio" name="plan" value="Mensal"><span>Mensal</span></label>
+            </div>
+            <small class="error" id="plan-error"></small>
+            <div class="field">
+              <label for="price" id="price-label">Valor do plano escolhido (R$)</label>
+              <input type="number" id="price" name="price" min="1" max="5000" step="0.01" inputmode="decimal" required>
+            </div>
+          </fieldset>
+
+          <label class="consent">
+            <input type="checkbox" id="consent" name="consent" required>
+            <span>Autorizo a exibição do meu nome, rota, veículo e o contato por WhatsApp.</span>
+          </label>
+          <small class="error" id="consent-error"></small>
+
+          <button type="submit" class="btn btn--primary btn--block"><svg class="icon"><use href="#i-check"/></svg>Cadastrar Rota</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© Me Leva Ali</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="icon"><use href="#i-check"/></svg>
+    <span id="toast-message"></span>
+  </div>
+</body>
+</html>
