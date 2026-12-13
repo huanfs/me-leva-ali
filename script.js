@@ -5,12 +5,12 @@ const MESSAGE = 'Olá, vi sua rota no Me Leva Ali e tenho interesse na carona.';
 
 // Telefones fictícios: troque por um número real para testar a conversa.
 const DEMO_DRIVERS = [
-  { id: 'demo-1', name: 'Ana Souza', phone: '11900000001', city: 'São Paulo', neighborhood: 'Tatuapé', region: 'Avenida Paulista', address: 'Próximo ao MASP', departure: '07:00', return: '18:00', brand: 'Chevrolet', model: 'Onix', color: 'Prata', plan: 'Mensal', price: 280 },
-  { id: 'demo-2', name: 'Carlos Lima', phone: '11900000002', city: 'São Paulo', neighborhood: 'Santana', region: 'Faria Lima', address: 'Perto do Largo da Batata', departure: '06:45', return: '17:30', brand: 'Hyundai', model: 'HB20', color: 'Branco', plan: 'Semanal', price: 80 },
-  { id: 'demo-3', name: 'Mariana Alves', phone: '82900000003', city: 'Maceió', neighborhood: 'Benedito Bentes', region: 'Centro', address: 'Praça dos Palmares', departure: '07:15', return: '17:45', brand: 'Fiat', model: 'Argo', color: 'Vermelho', plan: 'Diário', price: 12 },
-  { id: 'demo-4', name: 'João Pereira', phone: '82900000004', city: 'Maceió', neighborhood: 'Serraria', region: 'Jaraguá', address: 'Rua Sá e Albuquerque', departure: '07:30', return: '18:15', brand: 'Volkswagen', model: 'Polo', color: 'Azul', plan: 'Mensal', price: 220 },
-  { id: 'demo-5', name: 'Fernanda Rocha', phone: '81900000005', city: 'Recife', neighborhood: 'Casa Forte', region: 'Boa Viagem', address: 'Avenida Conselheiro Aguiar', departure: '06:50', return: '18:00', brand: 'Toyota', model: 'Yaris', color: 'Cinza', plan: 'Semanal', price: 90 },
-  { id: 'demo-6', name: 'Rafael Costa', phone: '11900000006', city: 'São Paulo', neighborhood: 'Vila Mariana', region: 'Berrini', address: 'Próximo à estação Berrini', departure: '08:00', return: '19:00', brand: 'Honda', model: 'City', color: 'Preto', plan: 'Diário', price: 15 }
+  { id: 'demo-1', name: 'Ana Souza', phone: '11900000001', city: 'Aracaju', neighborhood: 'Olaria', region: 'Avenida Santos Dumont', address: 'Próximo ao Caju Hub', departure: '12:00', return: '18:00', brand: 'Chevrolet', model: 'Onix', color: 'Prata', plan: 'Mensal', price: 280 },
+  { id: 'demo-2', name: 'Carlos Lima', phone: '11900000002', city: 'Nossa Senhora do Socorro', neighborhood: 'João Alves', region: 'Shopping Prêmio', address: 'Magazine Luíza', departure: '08:00', return: '20:30', brand: 'Hyundai', model: 'HB20', color: 'Branco', plan: 'Semanal', price: 80 },
+  { id: 'demo-3', name: 'Mariana Alves', phone: '82900000003', city: 'São Cristóvão', neighborhood: 'Eduardo Gomes', region: 'Shopping prêmio', address: 'João Alves', departure: '23:00', return: '08:00', brand: 'Fiat', model: 'Argo', color: 'Vermelho', plan: 'Diário', price: 12 },
+  { id: 'demo-4', name: 'João Pereira', phone: '82900000004', city: 'Aracaju', neighborhood: 'Atalaia', region: 'CRAS', address: 'Santa Maria', departure: '07:30', return: '18:15', brand: 'Volkswagen', model: 'Polo', color: 'Azul', plan: 'Mensal', price: 220 },
+  { id: 'demo-5', name: 'Fernanda Rocha', phone: '81900000005', city: 'Aracaju', neighborhood: 'Coroa do Meio', region: 'Eduardo Gomes', address: 'UFS', departure: '06:50', return: '12:30', brand: 'Toyota', model: 'Yaris', color: 'Cinza', plan: 'Semanal', price: 90 },
+  { id: 'demo-6', name: 'Rafael Costa', phone: '11900000006', city: 'Aracaju', neighborhood: 'Marivan', region: 'Casa Cor', address: 'Bairro Atalaia', departure: '08:00', return: '19:00', brand: 'Honda', model: 'City', color: 'Preto', plan: 'Diário', price: 15 }
 ];
 
 const $ = (selector) => document.querySelector(selector);
