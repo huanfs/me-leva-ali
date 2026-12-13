@@ -1,289 +1,440 @@
 'use strict';
 
-const STORAGE_KEY = 'melevaali:drivers';
-const MESSAGE = 'Olá, vi sua rota no Me Leva Ali e tenho interesse na carona.';
+const chave_armazenamento = 'me_leva_ali_motoristas';
+const mensagem_whatsapp = 'Olá, vi sua rota no Me Leva Ali e tenho interesse na carona.';
+const tamanho_foto_perfil = 256;
+const maximo_assentos_carro = 7;
 
 // Telefones fictícios: troque por um número real para testar a conversa.
-const DEMO_DRIVERS = [
-  { id: 'demo-1', name: 'Ana Souza', phone: '11900000001', city: 'Aracaju', neighborhood: 'Olaria', region: 'Avenida Santos Dumont', address: 'Próximo ao Caju Hub', departure: '12:00', return: '18:00', brand: 'Chevrolet', model: 'Onix', color: 'Prata', plan: 'Mensal', price: 280 },
-  { id: 'demo-2', name: 'Carlos Lima', phone: '11900000002', city: 'Nossa Senhora do Socorro', neighborhood: 'João Alves', region: 'Shopping Prêmio', address: 'Magazine Luíza', departure: '08:00', return: '20:30', brand: 'Hyundai', model: 'HB20', color: 'Branco', plan: 'Semanal', price: 80 },
-  { id: 'demo-3', name: 'Mariana Alves', phone: '82900000003', city: 'São Cristóvão', neighborhood: 'Eduardo Gomes', region: 'Shopping prêmio', address: 'João Alves', departure: '23:00', return: '08:00', brand: 'Fiat', model: 'Argo', color: 'Vermelho', plan: 'Diário', price: 12 },
-  { id: 'demo-4', name: 'João Pereira', phone: '82900000004', city: 'Aracaju', neighborhood: 'Atalaia', region: 'CRAS', address: 'Santa Maria', departure: '07:30', return: '18:15', brand: 'Volkswagen', model: 'Polo', color: 'Azul', plan: 'Mensal', price: 220 },
-  { id: 'demo-5', name: 'Fernanda Rocha', phone: '81900000005', city: 'Aracaju', neighborhood: 'Coroa do Meio', region: 'Eduardo Gomes', address: 'UFS', departure: '06:50', return: '12:30', brand: 'Toyota', model: 'Yaris', color: 'Cinza', plan: 'Semanal', price: 90 },
-  { id: 'demo-6', name: 'Rafael Costa', phone: '11900000006', city: 'Aracaju', neighborhood: 'Marivan', region: 'Casa Cor', address: 'Bairro Atalaia', departure: '08:00', return: '19:00', brand: 'Honda', model: 'City', color: 'Preto', plan: 'Diário', price: 15 }
+const motoristas_demonstracao = [
+  { nome_completo: 'Ana Souza', telefone_whatsapp: '11900000001', sexo: 'mulher', foto: null, cidade: 'São Paulo', bairro_saida: 'Tatuapé', regiao_destino: 'Avenida Paulista', endereco_destino: 'Próximo ao MASP', horario_saida: '07:00', horario_retorno: '18:00', tipo_veiculo: 'carro', marca: 'Chevrolet', modelo: 'Onix', cor: 'Prata', assentos_disponiveis: 3, plano: 'Mensal', valor_plano: 280 },
+  { nome_completo: 'Carlos Lima', telefone_whatsapp: '11900000002', sexo: 'homem', foto: null, cidade: 'São Paulo', bairro_saida: 'Santana', regiao_destino: 'Faria Lima', endereco_destino: 'Perto do Largo da Batata', horario_saida: '06:45', horario_retorno: '17:30', tipo_veiculo: 'carro', marca: 'Hyundai', modelo: 'HB20', cor: 'Branco', assentos_disponiveis: 2, plano: 'Semanal', valor_plano: 80 },
+  { nome_completo: 'Mariana Alves', telefone_whatsapp: '82900000003', sexo: 'mulher', foto: null, cidade: 'Maceió', bairro_saida: 'Benedito Bentes', regiao_destino: 'Centro', endereco_destino: 'Praça dos Palmares', horario_saida: '07:15', horario_retorno: '17:45', tipo_veiculo: 'carro', marca: 'Fiat', modelo: 'Argo', cor: 'Vermelho', assentos_disponiveis: 4, plano: 'Diário', valor_plano: 12 },
+  { nome_completo: 'João Pereira', telefone_whatsapp: '82900000004', sexo: 'homem', foto: null, cidade: 'Maceió', bairro_saida: 'Serraria', regiao_destino: 'Jaraguá', endereco_destino: 'Rua Sá e Albuquerque', horario_saida: '07:30', horario_retorno: '18:15', tipo_veiculo: 'carro', marca: 'Volkswagen', modelo: 'Polo', cor: 'Azul', assentos_disponiveis: 3, plano: 'Mensal', valor_plano: 220 },
+  { nome_completo: 'Fernanda Rocha', telefone_whatsapp: '81900000005', sexo: 'mulher', foto: null, cidade: 'Recife', bairro_saida: 'Casa Forte', regiao_destino: 'Boa Viagem', endereco_destino: 'Avenida Conselheiro Aguiar', horario_saida: '06:50', horario_retorno: '18:00', tipo_veiculo: 'moto', marca: 'Honda', modelo: 'CG 160', cor: 'Preta', assentos_disponiveis: 1, plano: 'Semanal', valor_plano: 60 },
+  { nome_completo: 'Rafael Costa', telefone_whatsapp: '11900000006', sexo: 'homem', foto: null, cidade: 'São Paulo', bairro_saida: 'Vila Mariana', regiao_destino: 'Berrini', endereco_destino: 'Próximo à estação Berrini', horario_saida: '08:00', horario_retorno: '19:00', tipo_veiculo: 'carro', marca: 'Honda', modelo: 'City', cor: 'Preto', assentos_disponiveis: 2, plano: 'Diário', valor_plano: 15 }
 ];
 
-const $ = (selector) => document.querySelector(selector);
+const palavras_ignoradas = new Set(['a', 'ao', 'o', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'na', 'no', 'para', 'av', 'avenida', 'rua']);
 
-const form = $('#driver-form');
-const searchForm = $('#search-form');
-const destinationInput = $('#search-destination');
-const originInput = $('#search-origin');
-const results = $('#results');
-const resultsCount = $('#results-count');
-const emptyState = $('#empty');
-const toast = $('#toast');
-const menu = $('#menu');
-const menuToggle = $('.navbar__toggle');
-const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const selecionar = (seletor) => document.querySelector(seletor);
 
-let toastTimer;
+const formulario_motorista = document.forms.cadastro_motorista;
+const formulario_busca = document.forms.busca_caronas;
+const lista_resultados = selecionar('[data-resultados]');
+const contador_resultados = selecionar('[data-contador]');
+const aviso_sem_resultados = selecionar('[data-vazio]');
+const aviso_sucesso = selecionar('body > output');
+const menu_navegacao = selecionar('body > header nav > ul');
+const botao_menu = selecionar('body > header nav > button');
+const previa_avatar = formulario_motorista.querySelector('[data-avatar]');
+const campo_foto = formulario_motorista.elements.foto;
+const botao_remover_foto = formulario_motorista.querySelector('button[type="button"]');
+const rotulo_valor_plano = formulario_motorista.elements.valor_plano.closest('label').querySelector('span');
+const texto_padrao_rotulo_valor_plano = rotulo_valor_plano.textContent;
+const formatador_moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-/*os motoristas salvos em localStorage*/
-function readSavedDrivers() {
+let temporizador_aviso;
+let foto_selecionada = null;
+let processamento_foto = Promise.resolve();
+
+function ler_motoristas_salvos() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved.filter((d) => d && d.name && d.phone) : [];
+    const salvos = JSON.parse(localStorage.getItem(chave_armazenamento));
+    return Array.isArray(salvos)
+      ? salvos.filter((motorista) => motorista && motorista.nome_completo && motorista.telefone_whatsapp)
+      : [];
   } catch {
     return [];
   }
 }
 
-let savedDrivers = readSavedDrivers();
+let motoristas_salvos = ler_motoristas_salvos();
 
-function saveDriver(driver) {
-  const updated = [driver, ...readSavedDrivers()];
+function salvar_motorista(motorista) {
+  const atualizados = [motorista, ...ler_motoristas_salvos()];
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    localStorage.setItem(chave_armazenamento, JSON.stringify(atualizados));
   } catch {
     return false;
   }
-  savedDrivers = updated;
+  motoristas_salvos = atualizados;
   return true;
 }
 
-const normalize = (text) =>
-  String(text ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+const normalizar_texto = (texto) =>
+  String(texto ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 
-const STOP_WORDS = new Set(['a', 'ao', 'o', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'na', 'no', 'para', 'av', 'avenida', 'rua']);
-
-function matches(query, fields) {
-  const words = normalize(query).split(/[\s,.-]+/).filter(Boolean);
-  const relevant = words.filter((word) => !STOP_WORDS.has(word));
-  const haystack = normalize(fields.join(' '));
-  return (relevant.length ? relevant : words).every((word) => haystack.includes(word));
+function corresponde_busca(consulta, campos) {
+  const palavras = normalizar_texto(consulta).split(/[\s,.-]+/).filter(Boolean);
+  const relevantes = palavras.filter((palavra) => !palavras_ignoradas.has(palavra));
+  const texto_completo = normalizar_texto(campos.join(' '));
+  return (relevantes.length ? relevantes : palavras).every((palavra) => texto_completo.includes(palavra));
 }
 
-function whatsappLink(phone) {
-  let number = String(phone).replace(/\D/g, '');
-  if (number.length <= 11) number = `55${number}`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(MESSAGE)}`;
+function montar_link_whatsapp(telefone) {
+  let numero = String(telefone).replace(/\D/g, '');
+  if (numero.length <= 11) numero = `55${numero}`;
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem_whatsapp)}`;
 }
 
-function createElement(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
-  return element;
+function criar_elemento(tag, texto) {
+  const elemento = document.createElement(tag);
+  if (texto !== undefined) elemento.textContent = texto;
+  return elemento;
 }
 
-function createIcon(id) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  const use = document.createElementNS(ns, 'use');
-  svg.setAttribute('class', 'icon');
+function criar_icone(identificador_icone) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace, 'svg');
+  const referencia = document.createElementNS(namespace, 'use');
   svg.setAttribute('aria-hidden', 'true');
-  use.setAttribute('href', `#${id}`);
-  svg.append(use);
+  referencia.setAttribute('href', `#${identificador_icone}`);
+  svg.append(referencia);
   return svg;
 }
 
+function obter_iniciais(nome_completo) {
+  const palavras = nome_completo.trim().split(/\s+/).filter(Boolean);
+  if (!palavras.length) return '?';
+  const ultima = palavras.length > 1 ? palavras.at(-1)[0] : '';
+  return (palavras[0][0] + ultima).toUpperCase();
+}
+
+// Sem foto, a sigla do nome aparece com as cores do sexo informado.
+function atualizar_avatar(avatar, nome_completo, sexo, foto) {
+  if (sexo) avatar.dataset.sexo = sexo;
+  else delete avatar.dataset.sexo;
+
+  if (typeof foto === 'string' && foto.startsWith('data:image/')) {
+    const imagem = criar_elemento('img');
+    imagem.src = foto;
+    imagem.alt = '';
+    avatar.replaceChildren(imagem);
+  } else {
+    avatar.textContent = obter_iniciais(nome_completo);
+  }
+}
+
+function criar_avatar(motorista) {
+  const avatar = criar_elemento('span');
+  avatar.dataset.avatar = '';
+  avatar.setAttribute('aria-hidden', 'true');
+  atualizar_avatar(avatar, motorista.nome_completo, motorista.sexo, motorista.foto);
+  return avatar;
+}
+
 // textContent evita injeção de HTML com dados digitados pelo usuário.
-function createDriverCard(driver) {
-  const card = createElement('article', 'card driver');
+function criar_card_motorista(motorista) {
+  const sexo = motorista.sexo === 'mulher' ? 'mulher' : 'homem';
+  const card = criar_elemento('li');
 
-  const head = createElement('div', 'driver__head');
-  const initials = driver.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
-  const identity = createElement('div');
-  identity.append(
-    createElement('h3', '', driver.name),
-    createElement('p', 'driver__city', driver.city)
-  );
-  head.append(createElement('span', 'driver__avatar', initials), identity);
+  const cabecalho = criar_elemento('header');
+  const identidade = criar_elemento('div');
+  identidade.append(criar_elemento('h3', motorista.nome_completo), criar_elemento('p', motorista.cidade));
+  cabecalho.append(criar_avatar({ ...motorista, sexo }), identidade);
 
-  const details = createElement('dl', 'driver__details');
+  const identificacao_sexo = criar_elemento('p', `Motorista ${sexo}`);
+  identificacao_sexo.dataset.sexo = sexo;
+
+  const tipo_veiculo = motorista.tipo_veiculo === 'moto' ? 'Moto' : 'Carro';
+  const assentos = Number(motorista.assentos_disponiveis) || 1;
+  const detalhes = criar_elemento('dl');
   [
-    ['Bairro', driver.neighborhood],
-    ['Destino', `${driver.region} (${driver.address})`],
-    ['Saída', driver.departure],
-    ['Retorno', driver.return],
-    ['Veículo', `${driver.brand} ${driver.model}, ${driver.color}`]
-  ].forEach(([term, value]) => {
-    const row = createElement('div');
-    row.append(createElement('dt', '', term), createElement('dd', '', value));
-    details.append(row);
+    ['Bairro', motorista.bairro_saida],
+    ['Destino', `${motorista.regiao_destino} (${motorista.endereco_destino})`],
+    ['Saída', motorista.horario_saida],
+    ['Retorno', motorista.horario_retorno],
+    ['Veículo', `${tipo_veiculo} ${motorista.marca} ${motorista.modelo}, ${motorista.cor}`],
+    ['Vagas', `${assentos} ${assentos === 1 ? 'assento' : 'assentos'}`]
+  ].forEach(([termo, valor]) => {
+    const linha = criar_elemento('div');
+    linha.append(criar_elemento('dt', termo), criar_elemento('dd', valor));
+    detalhes.append(linha);
   });
 
-  const price = createElement('div', 'driver__price');
-  price.append(
-    createElement('span', 'tag', `Plano ${driver.plan}`),
-    createElement('strong', '', currency.format(driver.price))
+  const rodape = criar_elemento('footer');
+  rodape.append(
+    criar_elemento('span', `Plano ${motorista.plano}`),
+    criar_elemento('strong', formatador_moeda.format(motorista.valor_plano))
   );
 
-  const contact = createElement('a', 'btn btn--accent btn--block');
-  contact.href = whatsappLink(driver.phone);
-  contact.target = '_blank';
-  contact.rel = 'noopener noreferrer';
-  contact.append(createIcon('i-chat'), 'Falar com Motorista');
+  const botao_contato = criar_elemento('a');
+  botao_contato.dataset.botao = 'destaque';
+  botao_contato.href = montar_link_whatsapp(motorista.telefone_whatsapp);
+  botao_contato.target = '_blank';
+  botao_contato.rel = 'noopener noreferrer';
+  botao_contato.append(criar_icone('icone_conversa'), 'Falar com Motorista');
 
-  card.append(head, details, price, contact);
+  card.append(cabecalho, identificacao_sexo, detalhes, rodape, botao_contato);
   return card;
 }
 
-function renderResults() {
-  const destination = destinationInput.value;
-  const origin = originInput.value;
+function renderizar_resultados() {
+  const { destino, origem, sexo_passageiro } = formulario_busca.elements;
 
-  const found = [...savedDrivers, ...DEMO_DRIVERS].filter((driver) =>
-    matches(destination, [driver.region, driver.address, driver.city]) &&
-    matches(origin, [driver.neighborhood, driver.city])
+  const encontrados = [...motoristas_salvos, ...motoristas_demonstracao].filter((motorista) =>
+    corresponde_busca(destino.value, [motorista.regiao_destino, motorista.endereco_destino, motorista.cidade]) &&
+    corresponde_busca(origem.value, [motorista.bairro_saida, motorista.cidade])
   );
 
-  results.replaceChildren(...found.map(createDriverCard));
-  emptyState.hidden = found.length > 0;
-  resultsCount.textContent = found.length === 1 ? '1 rota encontrada' : `${found.length} rotas encontradas`;
+  const passageira = sexo_passageiro.value === 'mulher';
+  if (passageira) {
+    encontrados.sort((a, b) => (b.sexo === 'mulher') - (a.sexo === 'mulher'));
+  }
+
+  lista_resultados.replaceChildren(...encontrados.map(criar_card_motorista));
+  aviso_sem_resultados.hidden = encontrados.length > 0;
+
+  const total = encontrados.length;
+  let texto = total === 1 ? '1 rota encontrada' : `${total} rotas encontradas`;
+  if (passageira && total > 0) texto += ' · motoristas mulheres aparecem primeiro';
+  contador_resultados.textContent = texto;
 }
 
-const validators = {
-  name: (v) => /^\p{L}[\p{L}'.-]*(\s+\p{L}[\p{L}'.-]*)+$/u.test(v) || 'Informe nome e sobrenome.',
-  phone: (v) => /^[1-9]{2}9\d{8}$/.test(v.replace(/\D/g, '')) || 'Informe um celular com DDD, ex.: (11) 91234-5678.',
-  email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || 'Informe um e-mail válido.',
-  plate: (v) => /^[A-Z]{3}\d[A-Z0-9]\d{2}$/i.test(v.replace('-', '')) || 'Use o formato ABC1234 ou ABC1D23.',
-  return: (v) => v !== form.elements.departure.value || 'O retorno deve ser diferente da saída.',
-  price: (v) => (Number(v) >= 1 && Number(v) <= 5000) || 'Informe um valor entre R$ 1 e R$ 5.000.'
+const obter_maximo_assentos = () =>
+  formulario_motorista.elements.tipo_veiculo.value === 'moto' ? 1 : maximo_assentos_carro;
+
+const mensagens_obrigatorias = {
+  sexo: 'Informe se você é homem ou mulher.',
+  tipo_veiculo: 'Informe se o veículo é carro ou moto.',
+  plano: 'Escolha um plano.',
+  autorizacao: 'Marque a autorização para publicar sua rota.'
 };
 
-function errorElement(input) {
-  if (input.name === 'plan') return $('#plan-error');
-  if (input.name === 'consent') return $('#consent-error');
-
-  let error = input.parentElement.querySelector('.error');
-  if (!error) {
-    error = createElement('small', 'error');
-    error.id = `${input.id}-error`;
-    input.setAttribute('aria-describedby', error.id);
-    input.parentElement.append(error);
+const validadores = {
+  nome_completo: (valor) => /^\p{L}[\p{L}'.-]*(\s+\p{L}[\p{L}'.-]*)+$/u.test(valor) || 'Informe nome e sobrenome.',
+  telefone_whatsapp: (valor) => /^[1-9]{2}9\d{8}$/.test(valor.replace(/\D/g, '')) || 'Informe um celular com DDD, ex.: (11) 91234-5678.',
+  email: (valor) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor) || 'Informe um e-mail válido.',
+  placa: (valor) => /^[A-Z]{3}\d[A-Z0-9]\d{2}$/i.test(valor.replace('-', '')) || 'Use o formato ABC1234 ou ABC1D23.',
+  horario_retorno: (valor) => valor !== formulario_motorista.elements.horario_saida.value || 'O retorno deve ser diferente da saída.',
+  valor_plano: (valor) => (Number(valor) >= 1 && Number(valor) <= 5000) || 'Informe um valor entre R$ 1 e R$ 5.000.',
+  assentos_disponiveis: (valor) => {
+    const maximo = obter_maximo_assentos();
+    const quantidade = Number(valor);
+    if (Number.isInteger(quantidade) && quantidade >= 1 && quantidade <= maximo) return true;
+    return maximo === 1 ? 'Moto leva apenas 1 passageiro.' : `Informe de 1 a ${maximo} assentos.`;
   }
-  return error;
+};
+
+function obter_elemento_erro(campo) {
+  const recipiente = campo.type === 'radio' ? campo.closest('fieldset') : campo.closest('label');
+  let erro = recipiente.querySelector(':scope > small[data-erro]');
+  if (!erro) {
+    erro = criar_elemento('small');
+    erro.dataset.erro = '';
+    erro.setAttribute('role', 'alert');
+    recipiente.append(erro);
+  }
+  return erro;
 }
 
-function validateField(input) {
-  let message = '';
+function validar_campo(campo) {
+  let mensagem = '';
+  const valor = campo.value.trim();
 
-  if (input.name === 'plan') {
-    if (!form.elements.plan.value) message = 'Escolha um plano.';
-  } else if (input.name === 'consent') {
-    if (!input.checked) message = 'Marque a autorização para publicar sua rota.';
-  } else if (!input.value.trim()) {
-    message = 'Campo obrigatório.';
-  } else if (validators[input.name]) {
-    const result = validators[input.name](input.value.trim());
-    if (result !== true) message = result;
+  if (campo.type === 'radio') {
+    if (!formulario_motorista.elements[campo.name].value) mensagem = mensagens_obrigatorias[campo.name];
+  } else if (campo.type === 'checkbox') {
+    if (!campo.checked) mensagem = mensagens_obrigatorias[campo.name];
+  } else if (!valor) {
+    mensagem = 'Campo obrigatório.';
+  } else if (validadores[campo.name]) {
+    const resultado = validadores[campo.name](valor);
+    if (resultado !== true) mensagem = resultado;
   }
 
-  errorElement(input).textContent = message;
-  input.setAttribute('aria-invalid', String(Boolean(message)));
-  return !message;
+  obter_elemento_erro(campo).textContent = mensagem;
+  const grupo = campo.type === 'radio' ? [...formulario_motorista.elements[campo.name]] : [campo];
+  grupo.forEach((item) => item.setAttribute('aria-invalid', String(Boolean(mensagem))));
+  return !mensagem;
 }
 
-function maskPhone(value) {
-  let digits = value.replace(/\D/g, '');
-  if (digits.length > 11 && digits.startsWith('55')) digits = digits.slice(2);
-  digits = digits.slice(0, 11);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+function mascarar_telefone(valor) {
+  let digitos = valor.replace(/\D/g, '');
+  if (digitos.length > 11 && digitos.startsWith('55')) digitos = digitos.slice(2);
+  digitos = digitos.slice(0, 11);
+  if (digitos.length <= 2) return digitos;
+  if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
 }
 
-function showToast(message) {
-  $('#toast-message').textContent = message;
-  toast.classList.add('is-visible');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 4500);
+function exibir_aviso(mensagem) {
+  aviso_sucesso.querySelector('span').textContent = mensagem;
+  aviso_sucesso.dataset.visivel = '';
+  clearTimeout(temporizador_aviso);
+  temporizador_aviso = setTimeout(() => delete aviso_sucesso.dataset.visivel, 4500);
 }
 
-form.addEventListener('input', ({ target }) => {
-  if (target.name === 'phone') target.value = maskPhone(target.value);
-  if (target.name === 'plate') target.value = target.value.toUpperCase();
-  if (target.name === 'plan') {
-    $('#price-label').textContent = `Valor do plano ${target.value.toLowerCase()} (R$)`;
-  }
-  if (target.getAttribute('aria-invalid') === 'true') validateField(target);
-});
+function atualizar_previa_avatar() {
+  const { nome_completo, sexo } = formulario_motorista.elements;
+  atualizar_avatar(previa_avatar, nome_completo.value, sexo.value, foto_selecionada);
+}
 
-form.addEventListener('focusout', ({ target }) => {
-  if (target.matches('input:not([type="radio"]):not([type="checkbox"])') && target.value) {
-    validateField(target);
-  }
-});
+function definir_foto(foto) {
+  foto_selecionada = foto;
+  botao_remover_foto.hidden = !foto;
+  atualizar_previa_avatar();
+}
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-
-  const fields = [...form.querySelectorAll('input')].filter(
-    (input, index, all) => all.findIndex((other) => other.name === input.name) === index
+// Reduz e recorta a foto em quadrado para caber no armazenamento do navegador.
+async function redimensionar_imagem(arquivo) {
+  const imagem = await createImageBitmap(arquivo);
+  const lado = Math.min(imagem.width, imagem.height);
+  const quadro = document.createElement('canvas');
+  quadro.width = tamanho_foto_perfil;
+  quadro.height = tamanho_foto_perfil;
+  quadro.getContext('2d').drawImage(
+    imagem,
+    (imagem.width - lado) / 2, (imagem.height - lado) / 2, lado, lado,
+    0, 0, tamanho_foto_perfil, tamanho_foto_perfil
   );
-  const invalid = fields.filter((input) => !validateField(input));
+  imagem.close();
+  return quadro.toDataURL('image/jpeg', 0.85);
+}
 
-  if (invalid.length) {
-    invalid[0].focus();
+async function processar_foto(arquivo) {
+  const erro = obter_elemento_erro(campo_foto);
+  erro.textContent = '';
+
+  if (!arquivo) {
+    definir_foto(null);
     return;
   }
 
-  const data = Object.fromEntries(new FormData(form));
-  Object.keys(data).forEach((key) => (data[key] = data[key].trim()));
-  delete data.consent;
+  try {
+    if (!arquivo.type.startsWith('image/')) throw new Error('Arquivo não é uma imagem.');
+    definir_foto(await redimensionar_imagem(arquivo));
+  } catch {
+    campo_foto.value = '';
+    definir_foto(null);
+    erro.textContent = 'Não foi possível ler essa imagem. Escolha outro arquivo.';
+  }
+}
 
-  const saved = saveDriver({
-    ...data,
-    id: `driver-${Date.now()}`,
-    phone: data.phone.replace(/\D/g, ''),
-    plate: data.plate.replace('-', ''),
-    price: Number(data.price)
+function reiniciar_formulario_motorista() {
+  formulario_motorista.reset();
+  definir_foto(null);
+  rotulo_valor_plano.textContent = texto_padrao_rotulo_valor_plano;
+  formulario_motorista.elements.assentos_disponiveis.max = maximo_assentos_carro;
+  formulario_motorista.querySelectorAll('[aria-invalid]').forEach((campo) => campo.removeAttribute('aria-invalid'));
+  formulario_motorista.querySelectorAll('small[data-erro]').forEach((erro) => (erro.textContent = ''));
+}
+
+formulario_motorista.addEventListener('input', ({ target: alvo }) => {
+  if (alvo.name === 'telefone_whatsapp') alvo.value = mascarar_telefone(alvo.value);
+  if (alvo.name === 'placa') alvo.value = alvo.value.toUpperCase();
+
+  if (alvo.name === 'nome_completo' || alvo.name === 'sexo') atualizar_previa_avatar();
+
+  if (alvo.name === 'plano') {
+    rotulo_valor_plano.textContent = `Valor do plano ${alvo.value.toLowerCase()} (R$)`;
+  }
+
+  if (alvo.name === 'tipo_veiculo') {
+    const campo_assentos = formulario_motorista.elements.assentos_disponiveis;
+    campo_assentos.max = obter_maximo_assentos();
+    if (alvo.value === 'moto') campo_assentos.value = 1;
+    if (campo_assentos.getAttribute('aria-invalid') === 'true') validar_campo(campo_assentos);
+  }
+
+  if (alvo.getAttribute('aria-invalid') === 'true') validar_campo(alvo);
+});
+
+formulario_motorista.addEventListener('focusout', ({ target: alvo }) => {
+  if (alvo.matches('input:not([type="radio"], [type="checkbox"], [type="file"])') && alvo.value) {
+    validar_campo(alvo);
+  }
+});
+
+campo_foto.addEventListener('change', () => {
+  processamento_foto = processar_foto(campo_foto.files[0]);
+});
+
+botao_remover_foto.addEventListener('click', () => {
+  campo_foto.value = '';
+  processamento_foto = processar_foto(null);
+});
+
+formulario_motorista.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  await processamento_foto;
+
+  const campos = [...formulario_motorista.querySelectorAll('input')].filter(
+    (campo, posicao, todos) =>
+      campo.type !== 'file' && todos.findIndex((outro) => outro.name === campo.name) === posicao
+  );
+  const invalidos = campos.filter((campo) => !validar_campo(campo));
+
+  if (invalidos.length) {
+    invalidos[0].focus();
+    return;
+  }
+
+  const dados = Object.fromEntries(new FormData(formulario_motorista));
+  delete dados.foto;
+  delete dados.autorizacao;
+  Object.keys(dados).forEach((chave) => (dados[chave] = dados[chave].trim()));
+
+  const salvou = salvar_motorista({
+    ...dados,
+    telefone_whatsapp: dados.telefone_whatsapp.replace(/\D/g, ''),
+    placa: dados.placa.replace('-', ''),
+    assentos_disponiveis: Number(dados.assentos_disponiveis),
+    valor_plano: Number(dados.valor_plano),
+    foto: foto_selecionada
   });
 
-  if (!saved) {
-    showToast('Não foi possível salvar. Verifique o armazenamento do navegador.');
+  if (!salvou) {
+    exibir_aviso('Não foi possível salvar. Verifique o armazenamento do navegador.');
     return;
   }
 
-  form.reset();
-  $('#price-label').textContent = 'Valor do plano escolhido (R$)';
-  form.querySelectorAll('[aria-invalid]').forEach((input) => input.removeAttribute('aria-invalid'));
-  searchForm.reset();
-  showToast('Rota cadastrada com sucesso! Ela já aparece na busca.');
-  $('#buscar').scrollIntoView();
+  reiniciar_formulario_motorista();
+  formulario_busca.reset();
+  renderizar_resultados();
+  exibir_aviso('Rota cadastrada com sucesso! Ela já aparece na busca.');
+  selecionar('#buscar').scrollIntoView();
 });
 
-searchForm.addEventListener('input', renderResults);
-searchForm.addEventListener('submit', (event) => event.preventDefault());
+formulario_busca.addEventListener('input', renderizar_resultados);
+formulario_busca.addEventListener('submit', (evento) => evento.preventDefault());
 // O reset limpa os campos somente depois do evento.
-searchForm.addEventListener('reset', () => setTimeout(renderResults));
+formulario_busca.addEventListener('reset', () => setTimeout(renderizar_resultados));
 
-function setMenu(open) {
-  menu.classList.toggle('is-open', open);
-  menuToggle.setAttribute('aria-expanded', String(open));
-  menuToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+function definir_menu(aberto) {
+  botao_menu.setAttribute('aria-expanded', String(aberto));
+  botao_menu.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
 }
 
-menuToggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
-menu.addEventListener('click', ({ target }) => {
-  if (target.closest('a')) setMenu(false);
+botao_menu.addEventListener('click', () => {
+  definir_menu(botao_menu.getAttribute('aria-expanded') !== 'true');
 });
-document.addEventListener('keydown', ({ key }) => {
-  if (key === 'Escape') setMenu(false);
+
+menu_navegacao.addEventListener('click', ({ target: alvo }) => {
+  if (alvo.closest('a')) definir_menu(false);
 });
+
+document.addEventListener('keydown', ({ key: tecla }) => {
+  if (tecla === 'Escape') definir_menu(false);
+});
+
+renderizar_resultados();
 
 if ('IntersectionObserver' in window) {
-  document.documentElement.classList.add('js');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
+  document.documentElement.dataset.js = '';
+  const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((entrada) => {
+      if (!entrada.isIntersecting) return;
+      entrada.target.dataset.visivel = '';
+      observador.unobserve(entrada.target);
     });
   }, { threshold: 0 });
-  document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
-}
 
-renderResults();
+  document
+    .querySelectorAll('main > section > header, main > section > form, main > section > :is(ul, ol) > li')
+    .forEach((elemento) => {
+      elemento.dataset.revelar = '';
+      observador.observe(elemento);
+    });
+}
