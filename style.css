@@ -648,6 +648,10 @@ body {
               border-radius: 12px;
               text-align: center;
               transition: 0.2s;
+
+              &:hover{
+                filter:brightness(50%);
+              }
             }
 
             input:checked + span {
